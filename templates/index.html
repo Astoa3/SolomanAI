@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Soloman — Executive Assistant[AI]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Markdown Renderer -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+    <div class="bg-white shadow-xl rounded-xl p-8 w-full max-w-2xl">
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">Soloman — Executive Assistant[AI]</h1>
+        <p class="text-gray-600 mb-6">Paste your meeting notes below and Soloman will generate a structured summary.</p>
+
+        <form id="notesForm" class="space-y-4">
+            <p id="loading" class="text-gray-500 mt-4 hidden">Preparing Notes...</p>
+
+            <textarea 
+                name="notes" 
+                rows="8" 
+                class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                placeholder="Paste meeting notes here..."
+            ></textarea>
+
+            <button 
+                type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition"
+            >
+                Summarize Notes
+            </button>
+        </form>
+
+        <div class="mt-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-2">Summary</h2>
+
+            <!-- Markdown-rendered output -->
+            <div 
+    id="result" 
+    class="prose prose-gray max-w-none bg-gray-50 p-4 rounded-lg border border-gray-200 text-gray-700
+           [&_ul]:list-disc [&_ul]:ml-6 [&_li]:my-1"
+></div>
+
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("notesForm").onsubmit = async (e) => {
+            e.preventDefault();
+
+            const loading = document.getElementById("loading");
+            const result = document.getElementById("result");
+
+            // Show loading message
+            loading.classList.remove("hidden");
+            loading.textContent = "Preparing Notes...";
+
+            // Clear previous result
+            result.innerHTML = "";
+
+            const formData = new FormData(e.target);
+            const response = await fetch("/summarize", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            // Hide loading message
+            loading.classList.add("hidden");
+
+            // Render Markdown into HTML
+            result.innerHTML = marked.parse(data.result);
+        };
+    </script>
+
+</body>
+</html>

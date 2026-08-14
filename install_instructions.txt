@@ -1,0 +1,9 @@
+Install Instructions:
+
+python -m venv venv
+venv\Scripts\activate
+pip install openai 
+pip install flask   
+
+
+Note you'll need to install python.
